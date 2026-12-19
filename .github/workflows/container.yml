@@ -75,7 +75,8 @@ jobs:
           echo "DOCKER_TAG=$DOCKER_TAG" >> $GITHUB_OUTPUT
 
 
-  # Build and push image to GitHub Packages.
+  # Build and push a staging image, tagged with the commit SHA only.
+  # It is promoted to the release tags only after the vulnerability scan passed.
   # See also https://docs.docker.com/docker-hub/builds/
   build_and_push:
     runs-on: ubuntu-latest
@@ -103,7 +104,7 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Build Image
+      - name: Build and push staging image
         uses: docker/build-push-action@v7
         with:
           context: .
@@ -112,40 +113,69 @@ jobs:
           # Do not publish images built from pull requests
           push: ${{ github.event_name != 'pull_request' }}
           tags: |
-            ${{ needs.prepare.outputs.DOCKER_REPOSITORY }}:${{ needs.prepare.outputs.DOCKER_TAG }}
             ${{ needs.prepare.outputs.DOCKER_REPOSITORY }}:${{ github.sha }}
 
-      - name: Inspect image
-        if: success() && github.event_name != 'pull_request'
-        run: |
-          docker buildx imagetools inspect ${{ needs.prepare.outputs.DOCKER_REPOSITORY }}:${{ needs.prepare.outputs.DOCKER_TAG }}
-
-  test:
+  scan:
     runs-on: ubuntu-latest
     needs: [prepare, build_and_push]
-    # Image is only published on push events, so there is nothing to scan on PRs
+    # Only push events publish images, so there is nothing to scan on PRs
     if: github.event_name != 'pull_request'
     permissions:
       contents: read
+      packages: read
       security-events: write
 
     steps:
-      - name: Checkout
-        uses: actions/checkout@v7
+      - name: Log into registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Run Trivy vulnerability scanner
-        uses: aquasecurity/trivy-action@master
+      - name: Run Trivy vulnerability scanner (gate)
+        # Fails on HIGH/CRITICAL findings; a failed scan means the image is never promoted
+        uses: aquasecurity/trivy-action@0.28.0
         with:
           image-ref: "${{ needs.prepare.outputs.DOCKER_REPOSITORY }}:${{ github.sha }}"
-          format: 'template' 
+          format: 'template'
           template: '@/contrib/sarif.tpl'
           output: 'trivy-results.sarif'
           ignore-unfixed: true
           vuln-type: 'os,library'
-          severity: 'MEDIUM,HIGH,CRITICAL'
-          
+          severity: 'HIGH,CRITICAL'
+          exit-code: '1'
+
       - name: Upload Trivy scan results to GitHub Security tab
         uses: github/codeql-action/upload-sarif@v4.39.1
-        if: always() 
+        if: always()
         with:
           sarif_file: 'trivy-results.sarif'
+
+  promote:
+    runs-on: ubuntu-latest
+    needs: [prepare, scan]
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Log into registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Promote scanned image to release tag
+        run: |
+          docker buildx imagetools create \
+            --tag "${{ needs.prepare.outputs.DOCKER_REPOSITORY }}:${{ needs.prepare.outputs.DOCKER_TAG }}" \
+            "${{ needs.prepare.outputs.DOCKER_REPOSITORY }}:${{ github.sha }}"
+
+      - name: Inspect image
+        run: |
+          docker buildx imagetools inspect ${{ needs.prepare.outputs.DOCKER_REPOSITORY }}:${{ needs.prepare.outputs.DOCKER_TAG }}
