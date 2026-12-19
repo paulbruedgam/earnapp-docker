@@ -13,10 +13,15 @@ on:
 
     # Publish `v1.2.3` tags as releases.
     tags:
-      - '**' # All tags kick off a new container build Save history ad 5.0.x etc
+      - '**'
 
   # Run tests for any PRs.
   pull_request:
+
+# One release at a time per ref; newer PR runs replace older ones
+concurrency:
+  group: container-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   BUILD_PLATFORM: |
@@ -36,10 +41,10 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Lint Dockerfile
-        uses: hadolint/hadolint-action@v3.5.0
+        uses: hadolint/hadolint-action@06be81baf89a55ffd0e24b8f04a4185738dd3387 # v3.5.0
         with:
           dockerfile: Dockerfile
 
@@ -53,7 +58,7 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Tag Image
         id: tag_image
@@ -84,34 +89,40 @@ jobs:
     permissions:
       contents: read
       packages: write
+    outputs:
+      digest: ${{ steps.build.outputs.digest }}
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Set up QEMU
-        uses: docker/setup-qemu-action@v4
+        uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4
 
       - name: Set up Docker Buildx
         id: buildx
-        uses: docker/setup-buildx-action@v4
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
 
       - name: Log into registry
         if: github.event_name != 'pull_request'
-        uses: docker/login-action@v4
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Build and push staging image
-        uses: docker/build-push-action@v7
+        id: build
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7
         with:
           context: .
           file: Dockerfile
           platforms: ${{ env.BUILD_PLATFORM }}
           # Do not publish images built from pull requests
           push: ${{ github.event_name != 'pull_request' }}
+          # SLSA provenance and SBOM attestations, stored with the image
+          provenance: mode=max
+          sbom: true
           tags: |
             ${{ needs.prepare.outputs.DOCKER_REPOSITORY }}:${{ github.sha }}
 
@@ -120,6 +131,10 @@ jobs:
     needs: [prepare, build_and_push]
     # Only push events publish images, so there is nothing to scan on PRs
     if: github.event_name != 'pull_request'
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [linux/amd64, linux/arm64, linux/arm/v7, linux/arm/v6]
     permissions:
       contents: read
       packages: read
@@ -127,30 +142,34 @@ jobs:
 
     steps:
       - name: Log into registry
-        uses: docker/login-action@v4
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Run Trivy vulnerability scanner (gate)
+      - name: Run Trivy vulnerability scanner (gate, ${{ matrix.platform }})
         # Fails on HIGH/CRITICAL findings; a failed scan means the image is never promoted
-        uses: aquasecurity/trivy-action@v0.36.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        env:
+          TRIVY_PLATFORM: ${{ matrix.platform }}
         with:
           image-ref: "${{ needs.prepare.outputs.DOCKER_REPOSITORY }}:${{ github.sha }}"
           format: 'template'
           template: '@/contrib/sarif.tpl'
           output: 'trivy-results.sarif'
           ignore-unfixed: true
+          scanners: 'vuln,secret,misconfig'
           vuln-type: 'os,library'
           severity: 'HIGH,CRITICAL'
           exit-code: '1'
 
       - name: Upload Trivy scan results to GitHub Security tab
-        uses: github/codeql-action/upload-sarif@v4.39.7
-        if: always() 
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        if: always()
         with:
           sarif_file: 'trivy-results.sarif'
+          category: trivy-${{ strategy.job-index }}
 
   promote:
     runs-on: ubuntu-latest
@@ -161,10 +180,10 @@ jobs:
 
     steps:
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v4
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
 
       - name: Log into registry
-        uses: docker/login-action@v4
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -179,3 +198,29 @@ jobs:
       - name: Inspect image
         run: |
           docker buildx imagetools inspect ${{ needs.prepare.outputs.DOCKER_REPOSITORY }}:${{ needs.prepare.outputs.DOCKER_TAG }}
+
+  # Keyless signature (GitHub OIDC) for the published image digest
+  sign:
+    runs-on: ubuntu-latest
+    needs: [prepare, build_and_push, promote]
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+
+    steps:
+      - name: Log into registry
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # Not pinned to a SHA yet: the runner log did not show one for this action
+      - name: Install Cosign
+        uses: sigstore/cosign-installer@v3
+
+      - name: Sign image digest
+        env:
+          IMAGE: ${{ needs.prepare.outputs.DOCKER_REPOSITORY }}@${{ needs.build_and_push.outputs.digest }}
+        run: cosign sign --yes "$IMAGE"
