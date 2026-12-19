@@ -18,6 +18,6 @@ $(/usr/bin/earnapp register)
 
 REGISTER
   sleep 15
-fi 
+fi
 
 exec "$@"
