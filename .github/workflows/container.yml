@@ -129,7 +129,7 @@ jobs:
           provenance: mode=max
           sbom: true
           build-args: |
-            APT_CACHE_KEY=${{ needs.prepare.outputs.APT_CACHE_KEY }}
+            APT_LAYER_VERSION=${{ needs.prepare.outputs.APT_CACHE_KEY }}
           # GitHub Actions cache for image layers (all platforms)
           cache-from: type=gha
           cache-to: type=gha,mode=max
