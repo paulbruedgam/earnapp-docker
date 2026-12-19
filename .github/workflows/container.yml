@@ -5,7 +5,7 @@ permissions:
 
 on:
   schedule:
-    - cron:  '0 6 * * *'
+    - cron:  '0 6 * * 1'  # Weekly, Monday 06:00 UTC
   push:
     # Publish `main` as Docker `latest` image.
     branches:
@@ -55,6 +55,7 @@ jobs:
     outputs:
       DOCKER_REPOSITORY: ${{ steps.tag_image.outputs.DOCKER_REPOSITORY }}
       DOCKER_TAG: ${{ steps.tag_image.outputs.DOCKER_TAG }}
+      APT_CACHE_KEY: ${{ steps.tag_image.outputs.APT_CACHE_KEY }}
 
     steps:
       - name: Checkout
@@ -78,6 +79,10 @@ jobs:
           echo DOCKER_TAG=$DOCKER_TAG
           echo "DOCKER_REPOSITORY=$DOCKER_REPOSITORY" >> $GITHUB_OUTPUT
           echo "DOCKER_TAG=$DOCKER_TAG" >> $GITHUB_OUTPUT
+
+          # Changes once per ISO week, so apt-get upgrade runs at least weekly
+          APT_CACHE_KEY=$(date -u +%G-%V)
+          echo "APT_CACHE_KEY=$APT_CACHE_KEY" >> $GITHUB_OUTPUT
 
 
   # Build and push a staging image, tagged with the commit SHA only.
@@ -123,6 +128,11 @@ jobs:
           # SLSA provenance and SBOM attestations, stored with the image
           provenance: mode=max
           sbom: true
+          build-args: |
+            APT_CACHE_KEY=${{ needs.prepare.outputs.APT_CACHE_KEY }}
+          # GitHub Actions cache for image layers (all platforms)
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
           tags: |
             ${{ needs.prepare.outputs.DOCKER_REPOSITORY }}:${{ github.sha }}
 

@@ -10,6 +10,8 @@ ENV DEBIAN_FRONTEND=noninteractive
 
 COPY ./earnapp_init.sh /usr/local/bin/
 
+# Changing this value rebuilds the apt layer below; the workflow sets it weekly
+ARG APT_CACHE_KEY=none
 # hadolint ignore=DL3008
 RUN apt-get update -qq \
     && apt-get upgrade -y \
