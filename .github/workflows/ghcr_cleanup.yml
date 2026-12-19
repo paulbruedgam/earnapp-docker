@@ -2,7 +2,7 @@ name: Delete old container images
 
 on:
   schedule:
-    - cron: '0 0 0 * *'  # the first day of the month
+    - cron: '0 0 1 * *'  # the first day of the month
 
 jobs:
   clean-ghcr:

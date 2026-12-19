@@ -13,6 +13,7 @@ You can donate by using my invite link https://earnapp.com/i/z23pjdm.
 mkdir earnapp-data
 # start container
 docker run -d \
+  --restart unless-stopped \
   -v $PWD/earnapp-data:/etc/earnapp \
   --name earnapp \
   ghcr.io/paulbruedgam/earnapp-docker/earnapp:latest
