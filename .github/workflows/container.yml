@@ -129,7 +129,7 @@ jobs:
           provenance: mode=max
           sbom: true
           build-args: |
-            APT_CACHE_KEY=${{ needs.prepare.outputs.APT_CACHE_KEY }}
+            APT_LAYER_VERSION=${{ needs.prepare.outputs.APT_CACHE_KEY }}
           # GitHub Actions cache for image layers (all platforms)
           cache-from: type=gha
           cache-to: type=gha,mode=max
@@ -226,9 +226,8 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      # Not pinned to a SHA yet: the runner log did not show one for this action
       - name: Install Cosign
-        uses: sigstore/cosign-installer@v3
+        uses: sigstore/cosign-installer@398d4b0eeef1380460a10c8013a76f728fb906ac # v3
 
       - name: Sign image digest
         env:
