@@ -81,7 +81,7 @@ register_device(){
     "amd64") perr "arch_amd64";;
     "armv6l") perr "arch_armv6l";;
     "armv7l") perr "arch_armv7l";;
-    "arm64") perr perr "arch_arm64";;
+    "arm64") perr "arch_arm64";;
     "aarch64") perr "arch_aarch64";;
     *)  perr "arch_other";;
   esac

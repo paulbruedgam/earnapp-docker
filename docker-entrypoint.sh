@@ -6,7 +6,7 @@ if [ "$1" = "earnapp" ] && [ "$2" = "run" ]; then
     test -x "${file}" && "${file}"
   done
 
-  PUB_IP="$(wget -qO- ipinfo.io/ip)"
+  PUB_IP="$(wget -qO- --timeout=10 https://ipinfo.io/ip || echo unknown)"
 
   cat <<REGISTER
 ###############################################################################
@@ -20,4 +20,4 @@ REGISTER
   sleep 15
 fi 
 
-"$@"
+exec "$@"

@@ -1,6 +1,6 @@
-version: "3"
 services:
   earnapp:
     image: ghcr.io/paulbruedgam/earnapp-docker/earnapp:latest
+    restart: unless-stopped
     volumes:
       - ./etc:/etc/earnapp
