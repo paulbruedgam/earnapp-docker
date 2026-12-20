@@ -6,6 +6,16 @@ You can donate by using my invite link https://earnapp.com/i/z23pjdm.
 ## Available Tags
 - **latest** - Built and updated daily
 
+## Platforms
+- linux/amd64 (x64)
+- linux/arm64
+- linux/arm/v7 (Raspberry Pi)
+
+linux/arm/v6 is not supported by EarnApp and is not built.
+
+## CPU/GPU sharing
+EarnApp enables CPU/GPU sharing by default for new users, which runs background AI tasks for Bright Data customers on your idle hardware. The option is only switched off in the EarnApp app under Passive Income → CPU/GPU Sharing; this image has no setting for it.
+
 ## Usage
 ### Using Docker
 ```bash
