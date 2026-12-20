@@ -24,8 +24,8 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
+  # arm/v6 is not supported by EarnApp (see vendor requirements)
   BUILD_PLATFORM: |
-    linux/arm/v6
     linux/arm/v7
     linux/arm64
     linux/amd64
@@ -144,7 +144,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        platform: [linux/amd64, linux/arm64, linux/arm/v7, linux/arm/v6]
+        platform: [linux/amd64, linux/arm64, linux/arm/v7]
     permissions:
       contents: read
       packages: read
