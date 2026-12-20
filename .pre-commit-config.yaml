@@ -1,0 +1,32 @@
+# Install once: pip install pre-commit && pre-commit install
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-merge-conflict
+  - repo: https://github.com/shellcheck-py/shellcheck-py
+    rev: v0.10.0.1
+    hooks:
+      - id: shellcheck
+  - repo: https://github.com/adrienverge/yamllint
+    rev: v1.35.1
+    hooks:
+      - id: yamllint
+  # Python-packaged binaries: no Go or Docker needed on the developer machine
+  - repo: local
+    hooks:
+      - id: hadolint
+        name: hadolint
+        entry: hadolint
+        language: python
+        additional_dependencies: [hadolint-py]
+        files: (^|/)Dockerfile$
+      - id: actionlint
+        name: actionlint
+        # shellcheck info-level findings in workflow run blocks are not enforced
+        entry: actionlint -shellcheck=
+        language: python
+        additional_dependencies: [actionlint-py]
+        files: ^\.github/workflows/.*\.ya?ml$
