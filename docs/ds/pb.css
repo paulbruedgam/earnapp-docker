@@ -1,4 +1,4 @@
-/* Design-System-Bausteine (Paul Brüdgam, Präfix pb-), Werte aus project/README.md */
+/* Design-System-Bausteine (Paul Brüdgam, Präfix pb-). Werte aus project/tokens.json */
 @font-face { font-family: "IBM Plex Sans"; src: url("fonts/IBMPlexSans-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "IBM Plex Sans"; src: url("fonts/IBMPlexSans-SemiBold.woff2") format("woff2"); font-weight: 600; font-display: swap; }
 @font-face { font-family: "IBM Plex Mono"; src: url("fonts/IBMPlexMono-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
@@ -6,39 +6,47 @@
 
 /* Thema hell (Lesebereich) */
 :root {
-  --surface: #F7F5F0; --surface-raised: #FFFFFF; --surface-tint: #F1EDE6;
+  --surface: #F7F5F0; --surface-raised: #FFFFFF; --surface-tint: #F1EDE6; --accent-soft: #F3E6DA;
   --ink: #0F1E33; --ink-muted: #3B4A5E;
   --accent: #B34A00; --link: #B34A00;
   --action: #0F1E33; --on-action: #F7F5F0;
-  --line: #D9D3C7; --line-control: #8A95A6; --focus: #2F5D8C;
-  --raster-dot: #2F5D8C;
+  --line: #D9D3C6; --line-control: #7A8594; --focus: #B34A00;
+  --raster-dot: #DCD6C8;
   --success: #276B43; --success-soft: #E3F1E8;
   --warning: #8A5A00; --warning-soft: #FBF0D6;
   --error: #A3123A; --error-soft: #F9E1E5;
   --info: #2F5D8C; --info-soft: #E2EAF3;
-  --radius-0: 0; --radius-control: 6px; --radius-surface: 8px;
-  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 24px; --space-6: 32px; --space-7: 40px; --space-8: 48px;
-  --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-mono: "IBM Plex Mono", Consolas, ui-monospace, monospace;
+  --radius-0: 0px; --radius-control: 6px; --radius-surface: 8px;
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 24px; --space-6: 32px; --space-7: 48px; --space-8: 64px;
+  --font-sans: "IBM Plex Sans", Aptos, "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", Consolas, "Cascadia Mono", ui-monospace, monospace;
 }
 
 /* Thema Bühne (dunkel): Website-Kopf, Titelflächen */
 .pb-buehne {
-  --surface: #0F1E33; --surface-raised: #1D3557; --surface-tint: #24385A;
+  --surface: #0F1E33; --surface-raised: #1D3557; --surface-tint: #24385A; --accent-soft: #3A2E2A;
   --ink: #F7F5F0; --ink-muted: #B8C4D4;
   --accent: #FF7A1A; --link: #FF7A1A;
-  --raster-dot: #2F5D8C;
+  --action: #FF7A1A; --on-action: #0F1E33;
+  --line: #2A4166; --line-control: #8C9AAE; --focus: #FF7A1A;
+  --raster-dot: #2A4166;
+  --success: #5CC98A; --success-soft: #163A2E;
+  --warning: #F2B84B; --warning-soft: #3A3120;
+  --error: #FF8FA3; --error-soft: #3D1F33;
+  --info: #8DB4E2; --info-soft: #1E3556;
 }
 
 * { box-sizing: border-box; }
 body { margin: 0; font-family: var(--font-sans); background: var(--surface); color: var(--ink); font-size: 17px; line-height: 28px; }
 h1, h2, h3 { color: var(--ink); margin: 0 0 var(--space-3); }
-h1 { font-size: 36px; line-height: 44px; font-weight: 600; }
-h2 { font-size: 28px; line-height: 36px; font-weight: 600; margin-top: var(--space-7); }
+.pb-display { font-size: 48px; line-height: 56px; font-weight: 600; letter-spacing: -0.02em; }
+h1 { font-size: 36px; line-height: 44px; font-weight: 600; letter-spacing: -0.015em; }
+h2 { font-size: 28px; line-height: 36px; font-weight: 600; letter-spacing: -0.01em; margin-top: var(--space-7); }
 h3 { font-size: 22px; line-height: 30px; font-weight: 600; margin-top: var(--space-6); }
 p, li { margin: 0 0 var(--space-3); }
 ul, ol { padding-left: 1.4em; }
 .pb-lead { font-size: 19px; line-height: 30px; color: var(--ink-muted); }
+.pb-caption { font-size: 13px; line-height: 20px; color: var(--ink-muted); }
 
 /* Label über Überschriften */
 .pb-label { font-family: var(--font-mono); font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); display: block; margin-bottom: var(--space-2); }
@@ -52,7 +60,6 @@ pre.pb-pre code { font-family: inherit; background: none; padding: 0; }
 .pb-stage { position: relative; overflow: hidden; background: var(--surface); color: var(--ink); padding: var(--space-7) var(--space-6); }
 .pb-stage::before { content: ""; position: absolute; inset: 0; pointer-events: none; background-image: radial-gradient(var(--raster-dot) 1.5px, transparent 1.7px); background-size: 16px 16px; -webkit-mask-image: linear-gradient(115deg, transparent 35%, #000 85%); mask-image: linear-gradient(115deg, transparent 35%, #000 85%); }
 .pb-stage > * { position: relative; }
-.pb-stage h1 { color: var(--ink); }
 
 /* Infobox */
 .pb-infobox { border-radius: var(--radius-surface); background: var(--surface-tint); padding: var(--space-4); margin: var(--space-4) 0; }
