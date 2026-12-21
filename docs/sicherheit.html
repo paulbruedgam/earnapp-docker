@@ -35,7 +35,7 @@
   </ul>
 
   <h2>Signatur prüfen</h2>
-  <pre class="pb-pre"><code>cosign verify ghcr.io/paulbruedgam/earnapp:latest \
+  <pre class="pb-pre"><code>cosign verify ghcr.io/paulbruedgam/earnapp-docker/earnapp:latest \
   --certificate-identity-regexp 'https://github.com/paulbruedgam/earnapp-docker/.*' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com</code></pre>
 
