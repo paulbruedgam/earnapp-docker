@@ -25,4 +25,4 @@ jobs:
           token-type: pat
           token: ${{ secrets.GHCR_CLEANUP_TOKEN }}
           # Dry run until the first output has been checked; set to false afterwards
-          dry-run: true
+          dry-run: false
