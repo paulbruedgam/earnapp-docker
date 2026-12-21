@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pipeline – earnapp-docker</title>
+<link rel="stylesheet" href="ds/pb.css">
+</head>
+<body>
+<header class="pb-buehne pb-stage">
+  <div class="pb-page" style="padding:0">
+    <span class="pb-label">EARNAPP-DOCKER · PIPELINE</span>
+    <h1>Vom Commit zum signierten Image</h1>
+    <p class="pb-lead">Der Workflow <span class="pb-code">container.yml</span> baut, prüft, veröffentlicht und signiert das Image.</p>
+  </div>
+</header>
+
+<nav class="pb-page pb-nav" aria-label="Seiten">
+  <a href="index.html">Überblick</a>
+  <a href="betrieb.html">Betrieb</a>
+  <a href="pipeline.html" aria-current="page">Pipeline</a>
+  <a href="sicherheit.html">Sicherheit</a>
+  <a href="entwicklung.html">Entwicklung</a>
+</nav>
+
+<main class="pb-page">
+  <h2>Auslöser</h2>
+  <ul>
+    <li><span class="pb-code">schedule</span>: wöchentlich, montags 06:00 UTC. Damit werden Basis-Image und Pakete regelmäßig neu gebaut.</li>
+    <li><span class="pb-code">push</span> auf <span class="pb-code">main</span>: veröffentlicht das Image als <span class="pb-code">latest</span>.</li>
+    <li><span class="pb-code">push</span> von Tags: veröffentlicht Versionen wie <span class="pb-code">v1.2.3</span>.</li>
+    <li><span class="pb-code">pull_request</span>: baut und prüft, veröffentlicht aber nichts.</li>
+  </ul>
+
+  <h2>Jobs</h2>
+  <table class="pb-table">
+    <thead><tr><th>Job</th><th>Aufgabe</th></tr></thead>
+    <tbody>
+      <tr><td><span class="pb-code">lint</span></td><td>Hadolint prüft das Dockerfile.</td></tr>
+      <tr><td><span class="pb-code">prepare</span></td><td>Ermittelt Repository, Tag und den Wert für den Apt-Layer (ISO-Woche).</td></tr>
+      <tr><td><span class="pb-code">build_and_push</span></td><td>Baut für alle Plattformen mit Provenance und SBOM. Push nur außerhalb von Pull-Requests. Cache im GitHub-Actions-Cache.</td></tr>
+      <tr><td><span class="pb-code">scan</span></td><td>Trivy prüft jede Plattform einzeln. Das Gate schlägt bei HIGH und CRITICAL fehl. Die Ergebnisse gehen als SARIF in die Code-Scanning-Ansicht.</td></tr>
+      <tr><td><span class="pb-code">promote</span></td><td>Setzt die Tags auf das bereits geprüfte Image per Retagging. Es wird nicht neu gebaut.</td></tr>
+      <tr><td><span class="pb-code">sign</span></td><td>Signiert den Image-Digest keyless mit Cosign über die GitHub-OIDC-Identität.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Plattformen</h2>
+  <p>Gebaut werden <span class="pb-code">linux/amd64</span>, <span class="pb-code">linux/arm64</span> und <span class="pb-code">linux/arm/v7</span>. arm/v6 wurde entfernt, weil der Hersteller es nicht unterstützt.</p>
+
+  <div class="pb-infobox pb-infobox-info">
+    <span class="pb-infobox-title">Hinweis zum Cache</span>
+    <p>Der Apt-Layer hängt an der ISO-Kalenderwoche. Innerhalb einer Woche wird er wiederverwendet, danach neu geholt. Der Cache-Effekt ist erst im zweiten Lauf derselben Woche vollständig sichtbar.</p>
+  </div>
+
+  <h2>Aufräumen alter Images</h2>
+  <p>Der Workflow <span class="pb-code">ghcr_cleanup.yml</span> läuft monatlich am 1. um 00:00 UTC und lässt sich manuell starten. Er nutzt einen Personal Access Token, weil <span class="pb-code">GITHUB_TOKEN</span> die Paket-API nicht aufrufen darf. Im Moment ist <span class="pb-code">dry-run</span> aktiv: Die Aktion listet nur auf und löscht nichts.</p>
+
+  <h2>Weitere Workflows</h2>
+  <ul>
+    <li><span class="pb-code">smoke.yml</span>: baut die amd64-Variante lokal und startet sie mit Härtungsflags (<span class="pb-code">--read-only</span>, <span class="pb-code">--cap-drop ALL</span>, <span class="pb-code">no-new-privileges</span>).</li>
+  </ul>
+
+  <footer class="pb-footer">Quelle: .github/workflows/ im Repository</footer>
+</main>
+</body>
+</html>
