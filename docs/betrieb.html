@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="ds/pb.css">
 </head>
 <body>
-<header class="pb-buehne pb-stage">
+<header class="pb-stage" data-theme="buehne">
   <div class="pb-page" style="padding:0">
     <span class="pb-label">EARNAPP-DOCKER · BETRIEB</span>
     <h1>Betrieb</h1>
@@ -35,9 +35,9 @@
   <h2>Erstregistrierung</h2>
   <p>Beim Start läuft das Skript <span class="pb-code">00-register-client.sh</span> aus <span class="pb-code">docker-entrypoint.d/</span>. Es meldet das Gerät bei EarnApp und sendet dabei Telemetrie an BrightData.</p>
 
-  <div class="pb-infobox pb-infobox-warning">
-    <span class="pb-infobox-title">CPU/GPU-Sharing</span>
-    <p>Das Teilen von CPU und GPU ist standardmäßig aktiv. Es lässt sich nur in der EarnApp-App abschalten, nicht über Umgebungsvariablen dieses Images.</p>
+  <div class="pb-infobox pb-infobox-warning" role="note">
+    <span class="pb-infobox-title"><svg class="pb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3 2 21h20L12 3z"/><path d="M12 10v5M12 18v.01"/></svg>Warnung</span>
+    <p><strong>CPU/GPU-Sharing:</strong> Das Teilen von CPU und GPU ist standardmäßig aktiv. Es lässt sich nur in der EarnApp-App abschalten, nicht über Umgebungsvariablen dieses Images.</p>
   </div>
 
   <h2>Plattformen</h2>

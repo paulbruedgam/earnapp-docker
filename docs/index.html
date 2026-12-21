@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="ds/pb.css">
 </head>
 <body>
-<header class="pb-buehne pb-stage">
+<header class="pb-stage" data-theme="buehne">
   <div class="pb-page" style="padding:0">
     <span class="pb-label">EARNAPP-DOCKER · DOKUMENTATION</span>
     <h1>EarnApp als Docker-Image</h1>
@@ -42,9 +42,9 @@
     </tbody>
   </table>
 
-  <div class="pb-infobox pb-infobox-warning">
-    <span class="pb-infobox-title">CPU/GPU-Sharing ist standardmäßig aktiv</span>
-    <p>EarnApp teilt ungenutzte CPU und GPU für KI-Aufgaben von BrightData-Kunden. Abschalten geht nur in der EarnApp-App unter Passive Income → CPU/GPU Sharing. Dafür gibt es in diesem Image keine Einstellung.</p>
+  <div class="pb-infobox pb-infobox-warning" role="note">
+    <span class="pb-infobox-title"><svg class="pb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3 2 21h20L12 3z"/><path d="M12 10v5M12 18v.01"/></svg>Warnung</span>
+    <p><strong>CPU/GPU-Sharing ist standardmäßig aktiv:</strong> EarnApp teilt ungenutzte CPU und GPU für KI-Aufgaben von BrightData-Kunden. Abschalten geht nur in der EarnApp-App unter Passive Income → CPU/GPU Sharing. Dafür gibt es in diesem Image keine Einstellung.</p>
   </div>
 
   <h2>Wo weiter</h2>

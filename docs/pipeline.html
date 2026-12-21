@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="ds/pb.css">
 </head>
 <body>
-<header class="pb-buehne pb-stage">
+<header class="pb-stage" data-theme="buehne">
   <div class="pb-page" style="padding:0">
     <span class="pb-label">EARNAPP-DOCKER · PIPELINE</span>
     <h1>Vom Commit zum signierten Image</h1>
@@ -48,9 +48,9 @@
   <h2>Plattformen</h2>
   <p>Gebaut werden <span class="pb-code">linux/amd64</span>, <span class="pb-code">linux/arm64</span> und <span class="pb-code">linux/arm/v7</span>. arm/v6 wurde entfernt, weil der Hersteller es nicht unterstützt.</p>
 
-  <div class="pb-infobox pb-infobox-info">
-    <span class="pb-infobox-title">Hinweis zum Cache</span>
-    <p>Der Apt-Layer hängt an der ISO-Kalenderwoche. Innerhalb einer Woche wird er wiederverwendet, danach neu geholt. Der Cache-Effekt ist erst im zweiten Lauf derselben Woche vollständig sichtbar.</p>
+  <div class="pb-infobox pb-infobox-info" role="note">
+    <span class="pb-infobox-title"><svg class="pb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7v.01"/></svg>Hinweis</span>
+    <p><strong>Hinweis zum Cache:</strong> Der Apt-Layer hängt an der ISO-Kalenderwoche. Innerhalb einer Woche wird er wiederverwendet, danach neu geholt. Der Cache-Effekt ist erst im zweiten Lauf derselben Woche vollständig sichtbar.</p>
   </div>
 
   <h2>Aufräumen alter Images</h2>
