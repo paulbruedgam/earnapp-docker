@@ -27,5 +27,11 @@ COPY ./docker-entrypoint.sh /
 
 VOLUME [ "/etc/earnapp" ]
 
+# The entrypoint runs `earnapp run` as a long-lived process. Check that it is alive,
+# using /proc because procps is not installed in the slim base image.
+# The [e] keeps the grep from matching its own command line.
+HEALTHCHECK --interval=60s --timeout=10s --start-period=120s --retries=3 \
+  CMD ["sh", "-c", "for p in /proc/[0-9]*/cmdline; do tr '\\0' ' ' < \"$p\" 2>/dev/null | grep -q '[e]arnapp run' && exit 0; done; exit 1"]
+
 ENTRYPOINT ["/docker-entrypoint.sh"]
 CMD ["earnapp", "run"]
