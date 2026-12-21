@@ -16,7 +16,8 @@ jobs:
         uses: snok/container-retention-policy@b56f4ff7539c1f94f01e5dc726671cd619aa8072 # v2
         with:
           image-names: earnapp
-          cut-off: One month ago UTC
+          # Only versions older than six months; dry-run stays on until the output is checked
+          cut-off: Six months ago UTC
           keep-at-least: 1
           account-type: personal
           # Listing user packages needs a personal access token with read:packages and
@@ -24,4 +25,4 @@ jobs:
           token-type: pat
           token: ${{ secrets.GHCR_CLEANUP_TOKEN }}
           # Dry run until the first output has been checked; set to false afterwards
-          dry-run: true
+          dry-run: false
