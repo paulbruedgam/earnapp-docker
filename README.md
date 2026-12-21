@@ -49,3 +49,8 @@ docker-compose up -d
 Consider donating.
 - Earnapp: https://earnapp.com/i/z23pjdm
 - PayPal: [@pbruedgam](https://www.paypal.me/pbruedgam)
+
+## License
+The scripts, Dockerfile, workflows and documentation in this repository are licensed under the MIT License (see [LICENSE](LICENSE)).
+
+The EarnApp software that the image installs is provided by Bright Data and is not covered by this license. Its terms apply.
