@@ -1,6 +1,8 @@
 name: Delete old container images
 
 on:
+  # Manual run, e.g. to read the action's commit SHA from the log
+  workflow_dispatch:
   schedule:
     - cron: '0 0 1 * *'  # the first day of the month
 
