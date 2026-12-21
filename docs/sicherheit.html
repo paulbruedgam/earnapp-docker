@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="ds/pb.css">
 </head>
 <body>
-<header class="pb-buehne pb-stage">
+<header class="pb-stage" data-theme="buehne">
   <div class="pb-page" style="padding:0">
     <span class="pb-label">EARNAPP-DOCKER · SICHERHEIT</span>
     <h1>Sicherheit</h1>
@@ -40,9 +40,9 @@
   --certificate-oidc-issuer https://token.actions.githubusercontent.com</code></pre>
 
   <h2>Bekannte Einschränkungen</h2>
-  <div class="pb-infobox pb-infobox-warning">
-    <span class="pb-infobox-title">Installer ohne Prüfsumme</span>
-    <p>Das Skript <span class="pb-code">earnapp_init.sh</span> lädt das EarnApp-Binary ohne Prüfsumme. Der Hersteller veröffentlicht derzeit keine. Bis eine verfügbar ist, bleibt diese Lücke offen.</p>
+  <div class="pb-infobox pb-infobox-warning" role="note">
+    <span class="pb-infobox-title"><svg class="pb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3 2 21h20L12 3z"/><path d="M12 10v5M12 18v.01"/></svg>Warnung</span>
+    <p><strong>Installer ohne Prüfsumme:</strong> Das Skript <span class="pb-code">earnapp_init.sh</span> lädt das EarnApp-Binary ohne Prüfsumme. Der Hersteller veröffentlicht derzeit keine. Bis eine verfügbar ist, bleibt diese Lücke offen.</p>
   </div>
   <ul>
     <li>Die Laufzeithärtung (Nicht-Root-Betrieb, Schreibpfade) ist nur im Smoke-Test geprüft, nicht im echten EarnApp-Betrieb.</li>

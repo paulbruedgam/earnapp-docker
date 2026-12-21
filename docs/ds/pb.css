@@ -23,7 +23,7 @@
 }
 
 /* Thema Bühne (dunkel): Website-Kopf, Titelflächen */
-.pb-buehne {
+[data-theme="buehne"] {
   --surface: #0F1E33; --surface-raised: #1D3557; --surface-tint: #24385A; --accent-soft: #3A2E2A;
   --ink: #F7F5F0; --ink-muted: #B8C4D4;
   --accent: #FF7A1A; --link: #FF7A1A;
@@ -63,7 +63,8 @@ pre.pb-pre code { font-family: inherit; background: none; padding: 0; }
 
 /* Infobox */
 .pb-infobox { border-radius: var(--radius-surface); background: var(--surface-tint); padding: var(--space-4); margin: var(--space-4) 0; }
-.pb-infobox-title { font-family: var(--font-mono); font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); margin-bottom: var(--space-1); }
+.pb-infobox-title { display: flex; align-items: center; gap: var(--space-2); font-family: var(--font-mono); font-size: 12px; line-height: 16px; font-weight: 500; letter-spacing: .12em; text-transform: uppercase; color: var(--accent); margin-bottom: var(--space-1); }
+.pb-icon { width: 20px; height: 20px; flex: none; }
 .pb-infobox p:last-child { margin: 0; font-size: 15px; line-height: 24px; }
 .pb-infobox-success { background: var(--success-soft); } .pb-infobox-success .pb-infobox-title { color: var(--success); }
 .pb-infobox-warning { background: var(--warning-soft); } .pb-infobox-warning .pb-infobox-title { color: var(--warning); }
