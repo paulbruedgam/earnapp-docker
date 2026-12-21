@@ -12,10 +12,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Delete old images
-        uses: snok/container-retention-policy@v2
+        # Pinned to the SHA the runner resolved in the manual run (v2)
+        uses: snok/container-retention-policy@b56f4ff7539c1f94f01e5dc726671cd619aa8072 # v2
         with:
           image-names: earnapp
           cut-off: One month ago UTC
           keep-at-least: 1
           account-type: personal
-          token: ${{ secrets.GITHUB_TOKEN }}
+          # Listing user packages needs a personal access token with read:packages and
+          # delete:packages. GITHUB_TOKEN gets 400 Bad Request here.
+          token-type: pat
+          token: ${{ secrets.GHCR_CLEANUP_TOKEN }}
+          # Dry run until the first output has been checked; set to false afterwards
+          dry-run: true
