@@ -53,4 +53,14 @@ Consider donating.
 ## License
 The scripts, Dockerfile, workflows and documentation in this repository are licensed under the MIT License (see [LICENSE](LICENSE)).
 
-The EarnApp software that the image installs is provided by Bright Data and is not covered by this license. Its terms apply.
+Exceptions:
+- `docker-entrypoint.d/00-register-client.sh` is based on the install script that Bright Data publishes for EarnApp (its header refers to https://brightdata.com/static/earnapp/install.sh). The license of that original could not be confirmed, so this file is not covered by the MIT license. Please treat it under Bright Data's terms.
+- The EarnApp software that the image installs is provided by Bright Data and is not covered by this license. Its terms apply.
+
+## Telemetry
+The image sends data to Bright Data in two places. There is no setting to switch either off.
+
+- **Registration** (`docker-entrypoint.d/00-register-client.sh`): on the first start, before the device is registered, the script sends status messages to `perr.luminati.io`. Each message contains a random ID generated per run, a timestamp, the OS name and version string (`uname`), the CPU architecture, and a step name such as `arch_arm64`. The script runs only until the device is registered (`/etc/earnapp/uuid` exists).
+- **Public IP lookup** (`docker-entrypoint.sh`): on every start, the entrypoint requests your public IP from `ipinfo.io` and prints it in the log. This script does not send it to Bright Data.
+
+EarnApp itself communicates with Bright Data as part of its normal operation. That is outside this repository.
