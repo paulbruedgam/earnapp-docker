@@ -14,7 +14,7 @@ chmod -vR u+wr /etc/earnapp
 OS_ARCH="$(uname -m)"
 case "${OS_ARCH}" in
     "x86_64"|"amd64") file="earnapp-x64-${VERSION}";;
-    "armv7l"|"armv6l") file="earnapp-arm7l-${VERSION}";;
+    "armv7l") file="earnapp-arm7l-${VERSION}";;
     "aarch64"|"arm64") file="earnapp-aarch64-${VERSION}";;
     *)  echo "${OS_ARCH} not supported"; exit 1;;
 esac
