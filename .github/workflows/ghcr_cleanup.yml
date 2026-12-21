@@ -6,23 +6,23 @@ on:
   schedule:
     - cron: '0 0 1 * *'  # the first day of the month
 
+permissions:
+  contents: read
+
 jobs:
   clean-ghcr:
-    name: Delete old unused container images
+    name: Delete untagged container images
     runs-on: ubuntu-latest
     steps:
-      - name: Delete old images
-        # Pinned to the SHA the runner resolved in the manual run (v2)
-        uses: snok/container-retention-policy@b56f4ff7539c1f94f01e5dc726671cd619aa8072 # v2
+      - name: Delete untagged images
+        # stumpylog/image-cleaner-action, untagged/ (main at the time of this change)
+        uses: stumpylog/image-cleaner-action/untagged@9796867b2a7994f0a3b6b1f2e38a6579f502c977 # main
         with:
-          image-names: earnapp
-          # Only versions older than six months; dry-run stays on until the output is checked
-          cut-off: Six months ago UTC
-          keep-at-least: 1
-          account-type: personal
-          # Listing user packages needs a personal access token with read:packages and
-          # delete:packages. GITHUB_TOKEN gets 400 Bad Request here.
-          token-type: pat
+          # Personal access token with packages:delete (GITHUB_TOKEN cannot list or delete user packages)
           token: ${{ secrets.GHCR_CLEANUP_TOKEN }}
-          # Dry run until the first output has been checked; set to false afterwards
-          dry-run: false
+          owner: paulbruedgam
+          is_org: false
+          package_name: earnapp
+          # Real deletion, no dry run
+          do_delete: true
+          log_level: info
