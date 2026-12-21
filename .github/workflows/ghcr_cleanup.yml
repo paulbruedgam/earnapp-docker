@@ -22,7 +22,7 @@ jobs:
           token: ${{ secrets.GHCR_CLEANUP_TOKEN }}
           owner: paulbruedgam
           is_org: false
-          package_name: earnapp
+          package_name: earnapp-docker/earnapp
           # Real deletion, no dry run
           do_delete: true
           log_level: info
