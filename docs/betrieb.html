@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Betrieb – earnapp-docker</title>
+<link rel="stylesheet" href="ds/pb.css">
+</head>
+<body>
+<header class="pb-buehne pb-stage">
+  <div class="pb-page" style="padding:0">
+    <span class="pb-label">EARNAPP-DOCKER · BETRIEB</span>
+    <h1>Betrieb</h1>
+    <p class="pb-lead">Start mit Docker oder Compose, Verknüpfung mit dem EarnApp-Konto und Hinweise zum laufenden Betrieb.</p>
+  </div>
+</header>
+
+<nav class="pb-page pb-nav" aria-label="Seiten">
+  <a href="index.html">Überblick</a>
+  <a href="betrieb.html" aria-current="page">Betrieb</a>
+  <a href="pipeline.html">Pipeline</a>
+  <a href="sicherheit.html">Sicherheit</a>
+  <a href="entwicklung.html">Entwicklung</a>
+</nav>
+
+<main class="pb-page">
+  <h2>Start mit Docker</h2>
+  <pre class="pb-pre"><code>docker run -d --name earnapp --restart unless-stopped \
+  ghcr.io/paulbruedgam/earnapp:latest</code></pre>
+  <p>Die Option <span class="pb-code">--restart unless-stopped</span> startet den Container nach einem Neustart des Hosts wieder.</p>
+
+  <h2>Start mit Compose</h2>
+  <p>Die Datei <span class="pb-code">docker-compose.yml</span> enthält dieselbe Konfiguration, inklusive <span class="pb-code">restart: unless-stopped</span>. Für Entwicklung gibt es <span class="pb-code">docker-compose.dev.yml</span>.</p>
+
+  <h2>Erstregistrierung</h2>
+  <p>Beim Start läuft das Skript <span class="pb-code">00-register-client.sh</span> aus <span class="pb-code">docker-entrypoint.d/</span>. Es meldet das Gerät bei EarnApp und sendet dabei Telemetrie an BrightData.</p>
+
+  <div class="pb-infobox pb-infobox-warning">
+    <span class="pb-infobox-title">CPU/GPU-Sharing</span>
+    <p>Das Teilen von CPU und GPU ist standardmäßig aktiv. Es lässt sich nur in der EarnApp-App abschalten, nicht über Umgebungsvariablen dieses Images.</p>
+  </div>
+
+  <h2>Plattformen</h2>
+  <p>Unterstützt werden <span class="pb-code">linux/amd64</span>, <span class="pb-code">linux/arm64</span> und <span class="pb-code">linux/arm/v7</span>. Für arm/v6 gibt es kein Image.</p>
+
+  <h2>Fehlersuche</h2>
+  <ul>
+    <li>Logs ansehen: <span class="pb-code">docker logs earnapp</span>.</li>
+    <li>Status prüfen: <span class="pb-code">docker ps --filter name=earnapp</span>.</li>
+  </ul>
+
+  <footer class="pb-footer">Quelle: README.md und docker-compose.yml im Repository</footer>
+</main>
+</body>
+</html>

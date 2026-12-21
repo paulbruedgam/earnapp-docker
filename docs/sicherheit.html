@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sicherheit – earnapp-docker</title>
+<link rel="stylesheet" href="ds/pb.css">
+</head>
+<body>
+<header class="pb-buehne pb-stage">
+  <div class="pb-page" style="padding:0">
+    <span class="pb-label">EARNAPP-DOCKER · SICHERHEIT</span>
+    <h1>Sicherheit</h1>
+    <p class="pb-lead">Welche Prüfungen jedes Image durchläuft und welche Punkte offen sind.</p>
+  </div>
+</header>
+
+<nav class="pb-page pb-nav" aria-label="Seiten">
+  <a href="index.html">Überblick</a>
+  <a href="betrieb.html">Betrieb</a>
+  <a href="pipeline.html">Pipeline</a>
+  <a href="sicherheit.html" aria-current="page">Sicherheit</a>
+  <a href="entwicklung.html">Entwicklung</a>
+</nav>
+
+<main class="pb-page">
+  <h2>Was jedes Image durchläuft</h2>
+  <ul>
+    <li><strong>Festgepinnte Basis</strong>: <span class="pb-code">debian:trixie-slim</span> mit Digest, nicht nur mit Tag.</li>
+    <li><strong>Festgepinnte Actions</strong>: Die Workflows verwenden Commit-SHAs statt beweglicher Tags.</li>
+    <li><strong>Trivy-Gate</strong>: Auf HIGH und CRITICAL schlägt der Lauf fehl. Geprüft werden Schwachstellen, Secrets und Fehlkonfigurationen.</li>
+    <li><strong>SBOM und Provenance</strong>: werden beim Build mit erzeugt.</li>
+    <li><strong>Signatur</strong>: Cosign keyless auf den Digest, prüfbar über die GitHub-Identität des Workflows.</li>
+    <li><strong>Least Privilege</strong>: Jeder Job bekommt nur die Rechte, die er braucht.</li>
+  </ul>
+
+  <h2>Signatur prüfen</h2>
+  <pre class="pb-pre"><code>cosign verify ghcr.io/paulbruedgam/earnapp:latest \
+  --certificate-identity-regexp 'https://github.com/paulbruedgam/earnapp-docker/.*' \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com</code></pre>
+
+  <h2>Bekannte Einschränkungen</h2>
+  <div class="pb-infobox pb-infobox-warning">
+    <span class="pb-infobox-title">Installer ohne Prüfsumme</span>
+    <p>Das Skript <span class="pb-code">earnapp_init.sh</span> lädt das EarnApp-Binary ohne Prüfsumme. Der Hersteller veröffentlicht derzeit keine. Bis eine verfügbar ist, bleibt diese Lücke offen.</p>
+  </div>
+  <ul>
+    <li>Die Laufzeithärtung (Nicht-Root-Betrieb, Schreibpfade) ist nur im Smoke-Test geprüft, nicht im echten EarnApp-Betrieb.</li>
+    <li>Im Image gibt es kein <span class="pb-code">HEALTHCHECK</span>.</li>
+  </ul>
+
+  <footer class="pb-footer">Stand: Dezember 2026</footer>
+</main>
+</body>
+</html>

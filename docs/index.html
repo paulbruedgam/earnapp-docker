@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>earnapp-docker – Dokumentation</title>
+<link rel="stylesheet" href="ds/pb.css">
+</head>
+<body>
+<header class="pb-buehne pb-stage">
+  <div class="pb-page" style="padding:0">
+    <span class="pb-label">EARNAPP-DOCKER · DOKUMENTATION</span>
+    <h1>EarnApp als Docker-Image</h1>
+    <p class="pb-lead">Ein Container, der die EarnApp-Installation von BrightData ausführt. Dieses Repository baut das Image, testet es und veröffentlicht es über die GitHub Container Registry.</p>
+  </div>
+</header>
+
+<nav class="pb-page pb-nav" aria-label="Seiten">
+  <a href="index.html" aria-current="page">Überblick</a>
+  <a href="betrieb.html">Betrieb</a>
+  <a href="pipeline.html">Pipeline</a>
+  <a href="sicherheit.html">Sicherheit</a>
+  <a href="entwicklung.html">Entwicklung</a>
+</nav>
+
+<main class="pb-page">
+  <h2>Was das Image enthält</h2>
+  <ul>
+    <li>Basis: <span class="pb-code">debian:trixie-slim</span>, auf einen Digest gepinnt.</li>
+    <li>EarnApp wird beim Build mit dem offiziellen Installer von BrightData geladen. Das Skript ist <span class="pb-code">earnapp_init.sh</span>.</li>
+    <li>Beim Start läuft das Skript <span class="pb-code">docker-entrypoint.sh</span>. Es registriert das Gerät einmal und startet danach EarnApp.</li>
+  </ul>
+
+  <h2>Plattformen</h2>
+  <table class="pb-table">
+    <thead><tr><th>Architektur</th><th>Status</th></tr></thead>
+    <tbody>
+      <tr><td><span class="pb-code">linux/amd64</span></td><td>Unterstützt, gebaut und gescannt</td></tr>
+      <tr><td><span class="pb-code">linux/arm64</span></td><td>Unterstützt, gebaut und gescannt</td></tr>
+      <tr><td><span class="pb-code">linux/arm/v7</span></td><td>Unterstützt (Raspberry Pi), gebaut und gescannt</td></tr>
+      <tr><td><span class="pb-code">linux/arm/v6</span></td><td>Nicht unterstützt laut Hersteller, wird nicht gebaut</td></tr>
+    </tbody>
+  </table>
+
+  <div class="pb-infobox pb-infobox-warning">
+    <span class="pb-infobox-title">CPU/GPU-Sharing ist standardmäßig aktiv</span>
+    <p>EarnApp teilt ungenutzte CPU und GPU für KI-Aufgaben von BrightData-Kunden. Abschalten geht nur in der EarnApp-App unter Passive Income → CPU/GPU Sharing. Dafür gibt es in diesem Image keine Einstellung.</p>
+  </div>
+
+  <h2>Wo weiter</h2>
+  <ul>
+    <li><a class="pb-link" href="betrieb.html">Betrieb</a>: Start mit Docker und Compose, Verknüpfung mit dem Konto, Daten.</li>
+    <li><a class="pb-link" href="pipeline.html">Pipeline</a>: Wie ein Commit zum veröffentlichten Image wird.</li>
+    <li><a class="pb-link" href="sicherheit.html">Sicherheit</a>: Was geprüft und signiert wird und was noch offen ist.</li>
+    <li><a class="pb-link" href="entwicklung.html">Entwicklung</a>: Hooks, Tests und Pull-Requests.</li>
+  </ul>
+
+  <footer class="pb-footer">Quelle: github.com/paulbruedgam/earnapp-docker</footer>
+</main>
+</body>
+</html>

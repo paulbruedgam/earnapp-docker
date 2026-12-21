@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entwicklung – earnapp-docker</title>
+<link rel="stylesheet" href="ds/pb.css">
+</head>
+<body>
+<header class="pb-buehne pb-stage">
+  <div class="pb-page" style="padding:0">
+    <span class="pb-label">EARNAPP-DOCKER · ENTWICKLUNG</span>
+    <h1>Entwicklung</h1>
+    <p class="pb-lead">Lokale Prüfungen vor dem Commit und Regeln für Änderungen am Repository.</p>
+  </div>
+</header>
+
+<nav class="pb-page pb-nav" aria-label="Seiten">
+  <a href="index.html">Überblick</a>
+  <a href="betrieb.html">Betrieb</a>
+  <a href="pipeline.html">Pipeline</a>
+  <a href="sicherheit.html">Sicherheit</a>
+  <a href="entwicklung.html" aria-current="page">Entwicklung</a>
+</nav>
+
+<main class="pb-page">
+  <h2>Pre-commit-Hooks</h2>
+  <p>Die Datei <span class="pb-code">.pre-commit-config.yaml</span> enthält diese Prüfungen:</p>
+  <table class="pb-table">
+    <thead><tr><th>Hook</th><th>Prüft</th></tr></thead>
+    <tbody>
+      <tr><td>trailing-whitespace, end-of-file-fixer</td><td>Leerzeichen am Zeilenende und fehlendes Zeilenende</td></tr>
+      <tr><td>check-merge-conflict</td><td>Reste von Merge-Konflikten</td></tr>
+      <tr><td>shellcheck</td><td>Shell-Skripte</td></tr>
+      <tr><td>yamllint</td><td>YAML-Dateien, Regeln in <span class="pb-code">.yamllint.yml</span></td></tr>
+      <tr><td>hadolint</td><td>Dockerfile</td></tr>
+      <tr><td>actionlint</td><td>GitHub-Actions-Workflows</td></tr>
+    </tbody>
+  </table>
+  <pre class="pb-pre"><code>pip install pre-commit
+pre-commit install
+pre-commit run --all-files</code></pre>
+
+  <h2>Änderungen</h2>
+  <ul>
+    <li>Änderungen laufen über Pull-Requests. Der Pull-Request-Lauf baut und prüft, veröffentlicht aber nichts.</li>
+    <li>Dependabot aktualisiert Actions und das Docker-Basis-Image wöchentlich.</li>
+  </ul>
+
+  <footer class="pb-footer">Quelle: .pre-commit-config.yaml und .github/dependabot.yml im Repository</footer>
+</main>
+</body>
+</html>
